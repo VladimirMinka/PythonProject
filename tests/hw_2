@@ -1,0 +1,44 @@
+Тип вопроса: техническая задача
+
+Детализированное объяснение
+
+Проверены методы deposit и withdraw:
+
+успешное пополнение и изменение баланса;
+запись пополнения в историю;
+граничные значения 0 и отрицательные суммы;
+успешное снятие;
+ошибка при недостатке средств.
+Фикстуры имеют scope function по умолчанию,
+поэтому каждый тест получает отдельный объект счёта. Изменение баланса в одном тесте не влияет на остальные.
+
+class BankAccount:
+    def __init__(self, owner, balance=0):
+        self.owner = owner
+        self._balance = balance
+        self._transactions = []
+
+    @property
+    def balance(self):
+        return self._balance
+
+    def deposit(self, amount):
+        if amount <= 0:
+            raise ValueError("Сумма пополнения должна быть положительной")
+        self._balance += amount
+        self._transactions.append(("deposit", amount))
+
+    def withdraw(self, amount):
+        if amount <= 0:
+            raise ValueError("Сумма снятия должна быть положительной")
+        if amount > self._balance:
+            raise ValueError("Недостаточно средств")
+        self._balance -= amount
+        self._transactions.append(("withdraw", amount))
+
+    def transfer(self, other, amount):
+        self.withdraw(amount)
+        other.deposit(amount)
+
+    def transaction_count(self):
+        return len(self._transactions)
