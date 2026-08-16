@@ -1,0 +1,1 @@
+{"uuid": "7c549f74-4000-46ea-aaec-55d011bf5528", "befores": [{"name": "invalid_amount", "status": "passed", "start": 1786893565024, "stop": 1786893565024}], "afters": [{"name": "invalid_amount::<lambda>", "start": 1786893565024}], "start": 1786893565024, "stop": 1786893565024}
