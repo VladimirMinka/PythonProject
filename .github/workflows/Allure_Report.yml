@@ -31,8 +31,16 @@ jobs:
           allure_results: allure-results
           allure_report: allure-report
 
+      - name: Debug - check report structure
+        run: |
+          echo "=== allure-report contents ==="
+          ls -la allure-report/ || echo "❌ Directory allure-report/ does not exist"
+          echo "=== checking index.html ==="
+          test -f allure-report/index.html && echo "✅ index.html FOUND" || echo "❌ index.html NOT FOUND"
+
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: allure-report
+          force_orphan: true
