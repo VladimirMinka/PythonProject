@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -19,7 +20,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - run: pip install -r requirements.txt
+      - name: Install dependencies
+        run: pip install -r requirements.txt
 
       - name: Run tests
         run: pytest --alluredir=allure-results --clean-alluredir
@@ -31,13 +33,14 @@ jobs:
           allure_results: allure-results
           allure_report: allure-report
 
-      - name: Debug - check report structure
+      - name: Debug - check report
         run: |
           echo "=== allure-report contents ==="
-          ls -la allure-report/ || echo "❌ Directory allure-report/ does not exist"
-          echo "=== checking index.html ==="
-          test -f allure-report/index.html && echo "✅ index.html FOUND" || echo "❌ index.html NOT FOUND"
+          ls -la allure-report/ || echo "❌ Directory does not exist"
+          echo "=== index.html check ==="
+          test -f allure-report/index.html && echo "✅ FOUND" || echo "❌ NOT FOUND"
 
+      # ↓↓↓ ВОТ СЮДА ↓↓↓
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:
