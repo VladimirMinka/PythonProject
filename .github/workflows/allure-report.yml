@@ -8,7 +8,13 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
 
 jobs:
   test-and-report:
@@ -27,16 +33,17 @@ jobs:
         run: pytest --alluredir=allure-results --clean-alluredir
         continue-on-error: true
 
-      # ✅ Надёжная генерация без Docker
       - name: Install Allure CLI
         run: npm install -g allure-commandline
 
       - name: Generate Allure Report
         run: allure generate allure-results -o allure-report --clean
 
-      - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v4
+      - name: Upload artifact for GitHub Pages
+        uses: actions/upload-pages-artifact@v3
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: allure-report
-          force_orphan: true
+          path: allure-report
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
