@@ -5,7 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
-  workflow_dispatch:
+  workflow_dispatch:  # Позволяет запустить вручную из вкладки Actions
 
 permissions:
   contents: write
@@ -23,9 +23,9 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run tests
+      - name: Run tests with Allure
         run: pytest --alluredir=allure-results --clean-alluredir
-        continue-on-error: true
+        continue-on-error: true  # ⚠️ Критично! Иначе при фейле тестов отчет не создастся
 
       - name: Generate Allure Report
         uses: simple-elf/allure-report-action@v1.9
@@ -33,14 +33,6 @@ jobs:
           allure_results: allure-results
           allure_report: allure-report
 
-      - name: Debug - check report
-        run: |
-          echo "=== allure-report contents ==="
-          ls -la allure-report/ || echo "❌ Directory does not exist"
-          echo "=== index.html check ==="
-          test -f allure-report/index.html && echo "✅ FOUND" || echo "❌ NOT FOUND"
-
-      # ↓↓↓ ВОТ СЮДА ↓↓↓
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:
