@@ -120,7 +120,9 @@ def test_withdraw_invalid_amount(invalid_amount, account):
         with pytest.raises(ValueError, match="Сумма снятия должна быть положительной"):
             account.withdraw(invalid_amount)
 
-
+@allure.epic("Банковский счет")
+@allure.feature("снятие средств")
+@allure.title("снятие всего баланса обнуляет счет")
 def test_withdraw_exact_balance():
     acc = BankAccount("Owner", 500)
     acc.withdraw(500)
