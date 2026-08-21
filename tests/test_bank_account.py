@@ -12,13 +12,14 @@ class BankAccount:
     @property
     def balance(self):
         return self._balance
-
+    @allure.title("Метод пополнения счета")
     def deposit(self, amount):
         if amount <= 0:
             raise ValueError("Сумма пополнения должна быть положительной")
         self._balance += amount
         self._transactions.append(("deposit", amount))
 
+    @allure.title("Метод снятия счета")
     def withdraw(self, amount):
         if amount <= 0:
             raise ValueError("Сумма снятия должна быть положительной")
@@ -27,6 +28,7 @@ class BankAccount:
         self._balance -= amount
         self._transactions.append(("withdraw", amount))
 
+    @allure.title("Метод перевода денег")
     def transfer(self, other, amount):
         self.withdraw(amount)
         other.deposit(amount)
@@ -39,7 +41,7 @@ class BankAccount:
 def account():
     return BankAccount("Test Owner", 1000)
 
-
+@allure.title("Проверка пополнения счета")
 @pytest.mark.parametrize("amount, expected_balance", [
     (100, 1100),
     (0.01, 1000.01),
@@ -49,7 +51,7 @@ def test_deposit_success(account, amount, expected_balance):
     allure.dynamic.title("пополнение счета")
     account.deposit(amount)
     assert account.balance == expected_balance
-
+@allure.title("Проверка записи трансзакции счета")
 @allure.epic("транзакция")
 def test_deposit_records_transaction(account):
     allure.dynamic.title("транзакция")
@@ -58,7 +60,7 @@ def test_deposit_records_transaction(account):
     assert account.transaction_count() == initial_count + 1
     assert account._transactions[-1] == ("deposit", 200)
 
-
+@allure.title("Проверка пополнения счета на отрицательные суммы")
 @pytest.mark.parametrize("invalid_amount", [0, -1, -100],
                          ids=["ноль", "минус 1", "минус 100"])
 def test_deposit_invalid_amount(invalid_amount):
